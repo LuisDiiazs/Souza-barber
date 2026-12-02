@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento — Souza Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      color-scheme: dark;
+      --detalhe: #fff;
+      --texto-fraco: #aaaab2;
+    }
+
+    body {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 36px 16px;
+      place-items: center;
+      color: #f2f2f2;
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(35, 29, 21, 0.38), rgba(0, 0, 0, 0.9)),
+        linear-gradient(rgba(6, 6, 8, 0.66), rgba(6, 6, 8, 0.88)),
+        url('fundo.jfif') center / cover fixed,
+        #000;
+    }
+
+    .cartao {
+      position: relative;
+      width: min(100%, 490px);
+      padding: 38px 42px 32px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(22, 21, 20, 0.96), rgba(8, 8, 10, 0.96));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 44px rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+    }
+
+    .cabecalho { margin-bottom: 27px; text-align: center; }
+    .logo {
+      display: block;
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 17px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 50%;
+      background: #000;
+      object-fit: cover;
+    }
+    .marca {
+      margin: 0;
+      color: #fff;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+    }
+    h1 { margin: 20px 0 7px; font-size: 1.08rem; letter-spacing: 0.13em; text-transform: uppercase; }
+    .introducao { margin: 0; color: var(--texto-fraco); font-size: 0.9rem; line-height: 1.5; }
+    form { display: grid; gap: 15px; }
+    label { display: grid; gap: 7px; color: #d8d5cf; font-size: 0.82rem; font-weight: 600; }
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+      font: inherit;
+    }
+    input:focus-visible, select:focus-visible {
+      border-color: var(--detalhe);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13);
+    }
+    select option { background: #171615; }
+
+    /* ---------- ESCOLHA DE DATA (PLACAS DE DIAS) ---------- */
+    .datas { min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
+    .datas legend {
+      display: block;
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 0;
+      color: #d8d5cf;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .datas-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .datas-lista .dia-opcao { flex: 0 0 calc((100% - 24px) / 4); min-width: 0; }
+
+    .dia-opcao {
+      display: grid;
+      gap: 2px;
+      min-height: 0;
+      margin: 0;
+      padding: 9px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 400;
+      line-height: 1.2;
+      text-align: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dia-opcao:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .dia-opcao:focus-visible {
+      border-color: var(--detalhe);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13);
+    }
+
+    .dia-opcao[aria-pressed="true"] {
+      border-color: var(--detalhe);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .dia-opcao:disabled {
+      background: rgba(255, 255, 255, 0.045);
+      color: #7b7b82;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .dia-opcao:disabled:hover { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.045); }
+
+    .dia-semana {
+      overflow: hidden;
+      color: var(--texto-fraco);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .dia-data { font-size: 0.92rem; font-weight: 700; }
+
+    .dia-opcao[aria-pressed="true"] .dia-semana { color: #fff; }
+    button {
+      min-height: 48px;
+      margin-top: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: #f2f2f2;
+      color: #111;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    button:hover, button:focus-visible { background: var(--detalhe); }
+    form.indisponivel { opacity: 0.58; }
+    form.indisponivel input,
+    form.indisponivel select,
+    form.indisponivel button { cursor: not-allowed; }
+    button:disabled { background: #777; color: #e8e8e8; }
+    button:disabled:hover, button:disabled:focus-visible { background: #777; }
+    .aviso { min-height: 1.4em; margin: 0; color: var(--detalhe); font-size: 0.82rem; line-height: 1.5; text-align: center; }
+    .aviso.fechado { color: #ffabab; }
+    .aviso-horario {
+      min-height: 1.2em;
+      margin: -8px 0 0;
+      color: #ffe082;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+    .botao-fechar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 1;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      margin: 0;
+      padding: 0;
+      place-items: center;
+      border: 1px solid #ff8a90;
+      border-radius: 8px;
+      background: #b83232;
+      color: #fff;
+      font-size: 1.6rem;
+      line-height: 1;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .botao-fechar:hover, .botao-fechar:focus-visible { background: #d04444; }
+    .botao-fechar:active { transform: scale(0.97); }
+
+    @media (max-width: 480px) {
+      body { padding: 20px 14px; }
+      .cartao { padding: 30px 22px 25px; }
+      .logo { width: 102px; height: 102px; }
+      .marca { font-size: 1.4rem; }
+      .datas-lista { gap: 6px; }
+      .datas-lista .dia-opcao { flex-basis: calc((100% - 18px) / 4); }
+      .dia-opcao { padding: 8px 2px; }
+      .dia-semana { font-size: 0.6rem; }
+      .dia-data { font-size: 0.86rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="cartao">
+    <a class="botao-fechar" href="index.html" aria-label="Sair do agendamento e voltar ao início" title="Sair do agendamento">&times;</a>
+
+    <header class="cabecalho">
+      <img class="logo" src="souza imagem.jpeg" alt="Logo da Souza Barber Shop">
+      <p class="marca">Souza Barber Shop</p>
+      <h1>Solicitar agendamento</h1>
+      <p class="introducao" id="boas-vindas">Informe seus dados e escolha o serviço e o horário desejado.</p>
+    </header>
+
+    <form id="form-agendamento">
+      <label for="nome-cliente">
+        Seu nome
+        <input id="nome-cliente" name="nome" type="text" autocomplete="name" maxlength="100" required>
+      </label>
+
+      <label for="celular-cliente">
+        Número do celular
+        <input id="celular-cliente" name="celular" type="tel" autocomplete="tel" maxlength="25" required>
+      </label>
+
+      <label for="servico">
+        Serviço
+        <select id="servico" name="servico" required>
+          <option value="">Selecione um serviço</option>
+          <option value="Corte de cabelo">Corte de cabelo</option>
+          <option value="Barba">Barba</option>
+          <option value="Corte e barba">Corte e barba</option>
+        </select>
+      </label>
+
+      <fieldset class="datas">
+        <legend>Data do agendamento</legend>
+        <div class="datas-lista" id="datas-lista" role="group" aria-label="Escolha a data do agendamento"></div>
+        <input id="data" name="data" type="hidden">
+      </fieldset>
+      <p class="aviso-horario" id="aviso-data" role="status" aria-live="polite"></p>
+
+      <label for="horario">
+        Horário desejado
+        <input id="horario" name="horario" type="time" aria-describedby="aviso-horario" required>
+      </label>
+      <p class="aviso-horario" id="aviso-horario" role="status" aria-live="polite"></p>
+
+      <button type="submit">Confirmar agendamento</button>
+      <p class="aviso" id="aviso-agendamento" role="status" aria-live="polite"></p>
+    </form>
+
+  </main>
+
+  <script src="email-comum.js"></script>
+  <script src="servicos-comum.js?v=2"></script>
+  <script src="supabase-comum.js?v=4"></script>
+  <script>
+    'use strict';
+
+    var CHAVE_PEDIDOS = 'souza-agendamentos';
+    var CHAVE_SERVICOS = ServicosBarbearia.chave;
+    var MAX_PEDIDOS = 200;
+
+    var campoServico = document.getElementById('servico');
+    var atualizacaoServicosPendente = false;
+    var campoData = document.getElementById('data');
+    var listaDatas = document.getElementById('datas-lista');
+    var avisoData = document.getElementById('aviso-data');
+    var campoHorario = document.getElementById('horario');
+    var avisoHorario = document.getElementById('aviso-horario');
+    var avisoAgendamento = document.getElementById('aviso-agendamento');
+    var formularioAgendamento = document.getElementById('form-agendamento');
+    var campoNome = document.getElementById('nome-cliente');
+    var campoCelular = document.getElementById('celular-cliente');
+    var boasVindas = document.getElementById('boas-vindas');
+    var CHAVE_STATUS = 'souza-status';
+    var pedidosRemotos = [];
+    var mensagemPadrao = 'Informe seus dados e escolha o serviço e o horário desejado.';
+    var SEMANAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+    var MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+    function formatarDataCampo(data) {
+      return [
+        data.getFullYear(),
+        String(data.getMonth() + 1).padStart(2, '0'),
+        String(data.getDate()).padStart(2, '0')
+      ].join('-');
+    }
+
+    function inicioDaSemana(referencia) {
+      var dia = new Date(referencia.getTime());
+      dia.setHours(0, 0, 0, 0);
+      dia.setDate(dia.getDate() - ((dia.getDay() + 6) % 7));
+      return dia;
+    }
+
+    function montarDatas() {
+      var hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      var segunda = inicioDaSemana(hoje);
+      var diaSelecionado = campoData.value;
+      var aberto = barbeariaEstaAberta();
+      var selecionadoNaSemana = false;
+
+      listaDatas.replaceChildren();
+
+      for (var i = 0; i < SEMANAS.length; i++) {
+        var dia = new Date(segunda.getTime());
+        dia.setDate(dia.getDate() + i);
+        var valor = formatarDataCampo(dia);
+        var passou = dia.getTime() < hoje.getTime();
+        if (valor === diaSelecionado) selecionadoNaSemana = true;
+
+        var botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'dia-opcao';
+        botao.setAttribute('data-data', valor);
+        botao.setAttribute('aria-pressed', String(valor === diaSelecionado));
+        botao.setAttribute('aria-label', 'Agendar para ' + SEMANAS[i] + ', ' +
+          String(dia.getDate()).padStart(2, '0') + ' de ' + MESES_CURTOS[dia.getMonth()] +
+          (passou ? ' (data passada)' : ''));
+        botao.disabled = !aberto || passou;
+
+        var semana = document.createElement('span');
+        semana.className = 'dia-semana';
+        semana.textContent = SEMANAS[i];
+
+        var data = document.createElement('span');
+        data.className = 'dia-data';
+        data.textContent = String(dia.getDate()).padStart(2, '0') + '/' + String(dia.getMonth() + 1).padStart(2, '0');
+
+        botao.appendChild(semana);
+        botao.appendChild(data);
+        botao.addEventListener('click', selecionarData);
+        listaDatas.appendChild(botao);
+      }
+
+      if (!selecionadoNaSemana) campoData.value = '';
+    }
+
+    function selecionarData(evento) {
+      var botao = evento.currentTarget;
+      campoData.value = botao.getAttribute('data-data');
+      avisoData.textContent = '';
+      Array.prototype.forEach.call(listaDatas.children, function (opcao) {
+        opcao.setAttribute('aria-pressed', String(opcao === botao));
+      });
+      verificarDisponibilidade();
+    }
+
+    function atualizarDatasSeNecessario() {
+      var primeiro = listaDatas.firstElementChild;
+      var segunda = formatarDataCampo(inicioDaSemana(new Date()));
+      if (!primeiro || primeiro.getAttribute('data-data') !== segunda) {
+        montarDatas();
+      }
+    }
+
+    function lerPedidos() {
+      try {
+        var lista = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || '[]');
+        var locais = Array.isArray(lista) ? lista : [];
+        var porId = Object.create(null);
+
+        locais.forEach(function (pedido) {
+          if (pedido && pedido.id) porId[String(pedido.id)] = pedido;
+        });
+        pedidosRemotos.forEach(function (pedido) {
+          if (!pedido || !pedido.id) return;
+          porId[String(pedido.id)] = pedido;
+        });
+
+        return Object.keys(porId).map(function (id) {
+          return porId[id];
+        });
+      } catch (erro) {
+        return pedidosRemotos.slice();
+      }
+    }
+
+    function atualizarPedidosRemotos() {
+      if (!window.SouzaDB || typeof SouzaDB.listarAgendamentos !== 'function') return;
+
+      SouzaDB.listarAgendamentos(formatarDataCampo(new Date())).then(function (resultado) {
+        if (!Array.isArray(resultado)) return;
+
+        pedidosRemotos = resultado.map(function (pedido) {
+          return {
+            id: pedido.id,
+            nome: pedido.nome || '',
+            celular: pedido.celular || '',
+            emailConta: pedido.email_conta || '',
+            servico: pedido.servico || '',
+            data: pedido.data || '',
+            horario: String(pedido.horario || '').slice(0, 5),
+            status: pedido.status || 'pendente',
+            criadoEm: pedido.criado_em || null,
+            atualizadoEm: pedido.atualizado_em || null
+          };
+        });
+
+        verificarDisponibilidade();
+      });
+    }
+
+    function estadoPedido(pedido) {
+      return pedido && (pedido.status === 'aceito' || pedido.status === 'recusado' || pedido.status === 'concluido')
+        ? pedido.status
+        : 'pendente';
+    }
+
+    function salvarPedidos(lista) {
+      localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista));
+    }
+
+    function barbeariaEstaAberta() {
+      try {
+        return localStorage.getItem(CHAVE_STATUS) === 'aberto';
+      } catch (erro) {
+        return false;
+      }
+    }
+
+    function atualizarDisponibilidade() {
+      var aberto = barbeariaEstaAberta();
+      Array.prototype.forEach.call(formularioAgendamento.elements, function (campo) {
+        /* As placas de data têm o estado controlado por montarDatas() */
+        if (campo.classList && campo.classList.contains('dia-opcao')) return;
+        campo.disabled = !aberto;
+      });
+      formularioAgendamento.classList.toggle('indisponivel', !aberto);
+      formularioAgendamento.setAttribute('aria-disabled', String(!aberto));
+      atualizarBoasVindas();
+      avisoAgendamento.classList.toggle('fechado', !aberto);
+      if (!aberto) {
+        avisoHorario.textContent = '';
+        avisoAgendamento.textContent = 'Não é possível enviar pedidos enquanto a barbearia estiver fechada.';
+      } else if (avisoAgendamento.textContent.indexOf('Não é possível enviar pedidos') === 0) {
+        avisoAgendamento.textContent = '';
+      }
+    }
+
+    function desenharServicos() {
+      var servicos = ServicosBarbearia.ler();
+
+      if (document.activeElement === campoServico) {
+        atualizacaoServicosPendente = true;
+        return;
+      }
+
+      var mesmasOpcoes = campoServico.options.length === servicos.length + 1 &&
+        campoServico.options[0].value === '' &&
+        servicos.every(function (servico, indice) {
+          var opcao = campoServico.options[indice + 1];
+          return opcao && opcao.value === servico && opcao.textContent === servico;
+        });
+      if (mesmasOpcoes) {
+        atualizacaoServicosPendente = false;
+        return;
+      }
+
+      var servicoSelecionado = campoServico.value;
+      campoServico.replaceChildren();
+
+      var opcaoInicial = document.createElement('option');
+      opcaoInicial.value = '';
+      opcaoInicial.textContent = 'Selecione um serviço';
+      campoServico.appendChild(opcaoInicial);
+
+      servicos.forEach(function (servico) {
+        var opcao = document.createElement('option');
+        opcao.value = servico;
+        opcao.textContent = servico;
+        campoServico.appendChild(opcao);
+      });
+
+      if (servicos.indexOf(servicoSelecionado) !== -1) {
+        campoServico.value = servicoSelecionado;
+      }
+      atualizacaoServicosPendente = false;
+    }
+
+    campoServico.addEventListener('blur', function () {
+      if (atualizacaoServicosPendente) desenharServicos();
+    });
+
+    /* Retorna os pedidos que ocupam o período do novo agendamento */
+    function conflitosNoHorario(data, horario, servico) {
+      var inicio = ServicosBarbearia.horarioParaMinutos(horario);
+      if (inicio === null) return [];
+
+      var duracao = ServicosBarbearia.duracaoDoServico(servico);
+      var novoIntervalo = { inicio: inicio, fim: inicio + duracao };
+
+      return lerPedidos().filter(function (pedido) {
+        var estado = estadoPedido(pedido);
+        if (pedido.data !== data || estado === 'recusado' || estado === 'concluido') return false;
+
+        var intervalo = ServicosBarbearia.intervaloDoPedido(pedido);
+        return ServicosBarbearia.haConflito(novoIntervalo, intervalo);
+      });
+    }
+
+    function horarioNoPassado(data, horario) {
+      var agora = new Date();
+      if (data !== formatarDataCampo(agora)) return false;
+
+      var minutos = ServicosBarbearia.horarioParaMinutos(horario);
+      if (minutos === null) return false;
+
+      return minutos <= agora.getHours() * 60 + agora.getMinutes();
+    }
+
+    function verificarDisponibilidade() {
+      campoData.setCustomValidity('');
+      avisoHorario.textContent = '';
+      if (!campoData.value || !campoHorario.value) return true;
+
+      if (horarioNoPassado(campoData.value, campoHorario.value)) {
+        campoData.setCustomValidity('Escolha um horário a partir de agora.');
+        avisoHorario.textContent = 'Este horário já passou. Escolha um horário a partir de agora.';
+        return false;
+      }
+
+      var conflitos = conflitosNoHorario(campoData.value, campoHorario.value, campoServico.value);
+      if (conflitos.length) {
+        var faixa = ServicosBarbearia.formatarIntervalo(conflitos[0]);
+        campoData.setCustomValidity('Este horário já está marcado para atender outro cliente. Escolha outro horário.');
+        avisoHorario.textContent = 'Este horário já está marcado para atender outro cliente (' + faixa + '). Escolha outro horário.';
+        return false;
+      }
+
+      return true;
+    }
+
+    [campoData, campoHorario, campoServico].forEach(function (campo) {
+      campo.addEventListener('input', verificarDisponibilidade);
+      campo.addEventListener('change', verificarDisponibilidade);
+    });
+
+    /* ---------- CONTA DO CLIENTE (SESSÃO SALVA NESTE NAVEGADOR) ---------- */
+    function lerSessaoConta() {
+      try {
+        var sessao = JSON.parse(localStorage.getItem('souza-usuario-logado') || 'null');
+        if (!sessao || !sessao.email) return null;
+
+        var usuarios = JSON.parse(localStorage.getItem('souza-usuarios') || '[]');
+        var chave = AnalisadorEmail.chave(sessao.email);
+        var existe = Array.isArray(usuarios) && usuarios.some(function (usuario) {
+          return AnalisadorEmail.chave(usuario && usuario.email) === chave;
+        });
+
+        return existe ? sessao : null;
+      } catch (erro) {
+        return null;
+      }
+    }
+
+    function atualizarBoasVindas() {
+      if (!barbeariaEstaAberta()) {
+        boasVindas.textContent = 'A barbearia está fechada no momento. Os agendamentos serão liberados quando ela abrir.';
+        return;
+      }
+
+      var sessao = lerSessaoConta();
+      boasVindas.textContent = sessao && sessao.nome
+        ? 'Olá, ' + sessao.nome + '! Escolha o serviço, a data e o horário desejado.'
+        : mensagemPadrao;
+    }
+
+    function preencherConta() {
+      var sessao = lerSessaoConta();
+      if (sessao && sessao.nome && !campoNome.value) campoNome.value = sessao.nome;
+      atualizarBoasVindas();
+    }
+
+    formularioAgendamento.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      avisoAgendamento.textContent = '';
+
+      if (!barbeariaEstaAberta()) {
+        atualizarDisponibilidade();
+        return;
+      }
+
+      if (!verificarDisponibilidade()) return;
+
+      var dados = new FormData(formularioAgendamento);
+      var nome = String(dados.get('nome') || '').trim();
+      var celular = String(dados.get('celular') || '').trim();
+      var servico = String(dados.get('servico') || '');
+      var data = String(dados.get('data') || '');
+      var horario = String(dados.get('horario') || '');
+
+      if (nome.length < 2) {
+        avisoAgendamento.textContent = 'Informe seu nome completo.';
+        campoNome.focus();
+        return;
+      }
+      if (celular.replace(/\D/g, '').length < 8) {
+        avisoAgendamento.textContent = 'Informe um número de celular válido.';
+        campoCelular.focus();
+        return;
+      }
+      if (!servico) {
+        avisoAgendamento.textContent = 'Selecione um serviço.';
+        campoServico.focus();
+        return;
+      }
+      if (!data) {
+        avisoAgendamento.textContent = 'Escolha a data desejada.';
+        avisoData.textContent = 'Escolha uma data.';
+        return;
+      }
+      if (!horario) {
+        avisoAgendamento.textContent = 'Escolha o horário desejado.';
+        campoHorario.focus();
+        return;
+      }
+
+      var pedidos = lerPedidos();
+      if (pedidos.length >= MAX_PEDIDOS) {
+        pedidos = pedidos.slice(-(MAX_PEDIDOS - 1));
+      }
+      var sessaoAtual = lerSessaoConta();
+
+      var novoPedido = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        nome: nome,
+        celular: celular,
+        servico: servico,
+        data: data,
+        horario: horario,
+        status: 'pendente',
+        emailConta: sessaoAtual ? sessaoAtual.email : '',
+        criadoEm: new Date().toISOString()
+      };
+      pedidos.push(novoPedido);
+
+      try {
+        salvarPedidos(pedidos);
+      } catch (erro) {
+        avisoAgendamento.textContent = 'Não foi possível salvar a solicitação. Tente novamente.';
+        return;
+      }
+
+      if (window.SouzaDB) {
+        SouzaDB.salvarAgendamento(novoPedido);
+      }
+
+      formularioAgendamento.reset();
+      campoNome.value = nome;
+      campoCelular.value = celular;
+      montarDatas();
+      verificarDisponibilidade();
+
+      avisoAgendamento.textContent = 'Pedido enviado! Aguarde a resposta do barbeiro.';
+    });
+
+    window.addEventListener('storage', function (evento) {
+      if (evento.key === CHAVE_STATUS) {
+        atualizarDisponibilidade();
+        montarDatas();
+      }
+      if (evento.key === CHAVE_SERVICOS) desenharServicos();
+      if (evento.key === ServicosBarbearia.chaveDuracoes) verificarDisponibilidade();
+      if (evento.key === 'souza-usuario-logado' || evento.key === 'souza-usuarios') {
+        atualizarBoasVindas();
+      }
+      if (evento.key === CHAVE_PEDIDOS || evento.key === null) {
+        verificarDisponibilidade();
+      }
+    });
+    window.addEventListener('souza:status-atualizado', function () {
+      atualizarDisponibilidade();
+      montarDatas();
+    });
+    window.addEventListener('souza:servicos-atualizados', function () {
+      desenharServicos();
+      verificarDisponibilidade();
+    });
+    window.addEventListener('focus', function () {
+      montarDatas();
+      atualizarDisponibilidade();
+      verificarDisponibilidade();
+      atualizarPedidosRemotos();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        montarDatas();
+        atualizarDisponibilidade();
+        verificarDisponibilidade();
+      }
+    });
+
+    /* Atualiza a semana automaticamente se a página ficar aberta na virada do dia */
+    window.setInterval(atualizarDatasSeNecessario, 60000);
+
+    desenharServicos();
+    atualizarDisponibilidade();
+    montarDatas();
+    preencherConta();
+    atualizarPedidosRemotos();
+    if (window.SouzaDB) SouzaDB.iniciarSincronizacaoPublica();
+  </script>
+</body>
+</html>

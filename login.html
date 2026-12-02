@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — Souza Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      color-scheme: dark;
+      --detalhe: #fff;
+      --texto-fraco: #aaaab2;
+      --erro: #ffabab;
+      --sucesso: #8dffc1;
+    }
+
+    body {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 36px 16px;
+      place-items: center;
+      color: #f2f2f2;
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(35, 29, 21, 0.38), rgba(0, 0, 0, 0.9)),
+        linear-gradient(rgba(6, 6, 8, 0.66), rgba(6, 6, 8, 0.88)),
+        url('fundo.jfif') center / cover fixed,
+        #000;
+    }
+
+    .cartao {
+      position: relative;
+      width: min(100%, 470px);
+      padding: 32px 38px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(22, 21, 20, 0.96), rgba(8, 8, 10, 0.96));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 44px rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+    }
+
+    .cabecalho { margin-bottom: 20px; text-align: center; }
+
+    .logo {
+      display: block;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 13px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 50%;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .marca {
+      margin: 0;
+      color: #fff;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.5rem;
+    }
+
+    h1 { margin: 16px 0 6px; font-size: 1.08rem; letter-spacing: 0.13em; text-transform: uppercase; }
+    .introducao { margin: 0; color: var(--texto-fraco); font-size: 0.88rem; line-height: 1.5; }
+
+    /* ---------- ABAS ---------- */
+    .abas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .aba {
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--texto-fraco);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .aba:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .aba[aria-selected="true"] {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    form { display: grid; gap: 13px; }
+    .abas[hidden],
+    .painel[hidden] { display: none; }
+
+    .campo { display: grid; gap: 7px; }
+    .campo label { color: #d8d5cf; font-size: 0.82rem; font-weight: 600; }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+      font: inherit;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus-visible {
+      border-color: var(--detalhe);
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13);
+    }
+
+    input::placeholder { color: #c7c7c7; opacity: 1; }
+
+    .senha-area { position: relative; }
+    .senha-area input { padding-right: 52px; }
+
+    .alternar-senha {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      margin: 0;
+      padding: 7px;
+      transform: translateY(-50%);
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .alternar-senha:hover,
+    .alternar-senha:focus-visible { background: rgba(255, 255, 255, 0.12); }
+
+    .alternar-senha svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .traco-olho[hidden] { display: none; }
+
+    .dica { margin: -6px 0 0; color: #8f8f97; font-size: 0.74rem; line-height: 1.4; }
+
+    .status-email {
+      margin: -2px 0 0;
+      color: #8f8f97;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .status-email.ok { color: var(--sucesso); }
+    .status-email.erro { color: #ff9a9a; }
+
+    button[type="submit"] {
+      min-height: 48px;
+      margin-top: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: #f2f2f2;
+      color: #111;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    button[type="submit"]:hover,
+    button[type="submit"]:focus-visible { background: var(--detalhe); }
+    button[type="submit"]:active { transform: scale(0.99); }
+    button[type="submit"]:disabled { background: #777; color: #e8e8e8; cursor: wait; }
+
+    .aviso {
+      min-height: 1.4em;
+      margin: 0;
+      color: var(--erro);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .aviso.sucesso { color: var(--sucesso); }
+
+    /* ---------- JÁ LOGADO ---------- */    .acoes-conta { display: grid; gap: 10px; margin-top: 22px; }
+
+    .botao-secundario {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin: 0;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 10px;
+      background: transparent;
+      color: #e4e4e8;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .botao-secundario:hover,
+    .botao-secundario:focus-visible { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+    /* Botão de sair da conta: vermelho da paleta de alerta */
+    .botao-sair {
+      gap: 9px;
+      border-color: rgba(255, 120, 120, 0.7);
+      background: linear-gradient(180deg, #c62828, #9f1d1d);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(159, 29, 29, 0.28);
+    }
+
+    .botao-sair:hover,
+    .botao-sair:focus-visible {
+      border-color: #ffb3b3;
+      background: linear-gradient(180deg, #e53935, #b3261e);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(229, 57, 53, 0.35);
+    }
+
+    /* ---------- AGENDAMENTOS NA CONTA ---------- */
+    .conta-agendamentos {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+    }
+
+    .conta-agendamentos h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Bolinha amarela: pedido pendente do cliente */
+    .conta-agendamentos h2::after {
+      content: "";
+      display: none;
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffd54f;
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.2),
+                  0 0 10px rgba(255, 213, 79, 0.8);
+    }
+
+    .conta-agendamentos h2.tem-pendente::after { display: block; }
+
+    .conta-agendamentos h2.tem-aceito::after {
+      content: "";
+      display: block;
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #6bffb0;
+      box-shadow: 0 0 0 2px rgba(107, 255, 176, 0.2),
+                  0 0 10px rgba(107, 255, 176, 0.8);
+    }
+
+    .conta-agendamentos-legenda {
+      margin: 0;
+      color: var(--texto-fraco);
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+
+    .conta-agendamentos-lista { display: grid; gap: 10px; }
+
+    .conta-agendamento {
+      display: grid;
+      gap: 5px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-left: 4px solid #ffd54f;
+      border-radius: 10px;
+      background: rgba(255, 193, 7, 0.12);
+    }
+
+    .conta-agendamento.aceito {
+      border-left-color: #6bffb0;
+      background: rgba(31, 157, 97, 0.12);
+    }
+
+    .conta-agendamento.concluido {
+      border-left-color: #72cfff;
+      background: rgba(52, 152, 219, 0.12);
+    }
+
+    .conta-agendamento.recusado {
+      border-left-color: #ff747b;
+      background: rgba(184, 50, 50, 0.12);
+    }
+
+    .conta-agendamento-topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .conta-agendamento-servico {
+      font-size: 0.86rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .conta-agendamento-status {
+      flex: 0 0 auto;
+      color: #ffe082;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .conta-agendamento.aceito .conta-agendamento-status { color: #8dffc1; }
+    .conta-agendamento.concluido .conta-agendamento-status { color: #9fe4ff; }
+    .conta-agendamento.recusado .conta-agendamento-status { color: #ffabab; }
+
+    .conta-agendamento-info {
+      color: #d0d0d8;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .conta-agendamento-mensagem {
+      margin: 0;
+      color: #a9a9b2;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .conta-agendamentos-vazio {
+      margin: 0;
+      padding: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      color: var(--texto-fraco);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .conta-agendamentos-vazio[hidden] { display: none; }
+
+    .botao-fechar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 1;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      margin: 0;
+      padding: 0;
+      place-items: center;
+      border: 1px solid #ff8a90;
+      border-radius: 8px;
+      background: #b83232;
+      color: #fff;
+      font-size: 1.6rem;
+      line-height: 1;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .botao-fechar:hover,
+    .botao-fechar:focus-visible { background: #d04444; }
+    .botao-fechar:active { transform: scale(0.97); }
+
+    @media (max-width: 480px) {
+      body { padding: 20px 14px; }
+      .cartao { padding: 30px 22px 25px; }
+      .logo { width: 96px; height: 96px; }
+      .marca { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="cartao">
+    <a class="botao-fechar" href="index.html" aria-label="Fechar e voltar ao início" title="Voltar ao início">&times;</a>
+
+    <header class="cabecalho">
+      <img class="logo" src="souza imagem.jpeg" alt="Logo da Souza Barber Shop">
+      <p class="marca">Souza Barber Shop</p>
+      <p class="introducao" id="introducao-pagina">Entre com seu Gmail ou crie uma conta para agendar seu horário.</p>
+    </header>
+
+    <div class="abas" id="abas" role="tablist" aria-label="Entrar ou criar conta">
+      <button class="aba" id="aba-entrar" type="button" role="tab" aria-selected="true" aria-controls="painel-entrar">Entrar</button>
+      <button class="aba" id="aba-criar" type="button" role="tab" aria-selected="false" aria-controls="painel-criar">Criar conta</button>
+    </div>
+
+    <!-- ---------- ENTRAR ---------- -->
+    <section class="painel" id="painel-entrar" role="tabpanel" aria-labelledby="aba-entrar">
+      <form id="form-entrar" novalidate>
+        <div class="campo">
+          <label for="entrar-email">Gmail</label>
+          <input id="entrar-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seunome@gmail.com" required>
+          <p class="status-email" id="status-entrar-email" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="entrar-senha">Senha</label>
+          <div class="senha-area">
+            <input id="entrar-senha" name="senha" type="password" autocomplete="current-password" maxlength="100" required>
+            <button class="alternar-senha" type="button" data-alvo="entrar-senha" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="traco-olho" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit">Entrar</button>
+        <p class="aviso" id="aviso-entrar" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- ---------- CRIAR CONTA ---------- -->
+    <section class="painel" id="painel-criar" role="tabpanel" aria-labelledby="aba-criar" hidden>
+      <form id="form-criar" novalidate>
+        <div class="campo">
+          <label for="criar-nome">Nome completo</label>
+          <input id="criar-nome" name="nome" type="text" autocomplete="name" maxlength="100" placeholder="Seu nome e sobrenome" required>
+        </div>
+
+        <div class="campo">
+          <label for="criar-email">Gmail</label>
+          <input id="criar-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="seunome@gmail.com" required>
+          <p class="status-email" id="status-criar-email" role="status" aria-live="polite">Use um endereço @gmail.com.</p>
+        </div>
+
+        <div class="campo">
+          <label for="criar-senha">Senha</label>
+          <div class="senha-area">
+            <input id="criar-senha" name="senha" type="password" autocomplete="new-password" maxlength="100" required>
+            <button class="alternar-senha" type="button" data-alvo="criar-senha" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="traco-olho" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+          <p class="dica">Use pelo menos 6 caracteres.</p>
+        </div>
+
+        <button type="submit">Criar conta</button>
+        <p class="aviso" id="aviso-criar" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- ---------- JÁ LOGADO ---------- -->
+    <section class="painel" id="painel-conta" hidden>
+      <!-- ESPAÇO RESERVADO PARA OS AGENDAMENTOS DO CLIENTE -->
+      <section class="conta-agendamentos" aria-labelledby="conta-agendamentos-titulo">
+        <h2 id="conta-agendamentos-titulo">Meus agendamentos</h2>
+        <p class="conta-agendamentos-legenda">Aqui aparecem os agendamentos feitos por você.</p>
+        <div class="conta-agendamentos-lista" id="conta-agendamentos-lista"></div>
+        <p class="conta-agendamentos-vazio" id="conta-agendamentos-vazio">Você ainda não tem agendamentos.</p>
+      </section>
+
+      <div class="acoes-conta">
+        <button class="botao-secundario botao-sair" id="btn-sair" type="button" data-icone-sair>Sair da conta</button>
+      </div>
+      <p class="aviso sucesso" id="aviso-conta" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="icone-sair.js"></script>
+  <script src="servicos-comum.js?v=2"></script>
+  <script src="email-comum.js"></script>
+  <script src="supabase-comum.js?v=4"></script>
+  <script>
+    'use strict';
+
+    var CHAVE_USUARIOS = 'souza-usuarios';
+    var CHAVE_SESSAO = 'souza-usuario-logado';
+    var CHAVE_PEDIDOS = 'souza-agendamentos';
+    var SENHA_MINIMA = 6;
+
+    var abas = document.getElementById('abas');
+    var abaEntrar = document.getElementById('aba-entrar');
+    var abaCriar = document.getElementById('aba-criar');
+    var painelEntrar = document.getElementById('painel-entrar');
+    var painelCriar = document.getElementById('painel-criar');
+    var painelConta = document.getElementById('painel-conta');
+    var introducaoPagina = document.getElementById('introducao-pagina');
+
+    var formEntrar = document.getElementById('form-entrar');
+    var formCriar = document.getElementById('form-criar');
+    var campoEntrarEmail = document.getElementById('entrar-email');
+    var campoEntrarSenha = document.getElementById('entrar-senha');
+    var avisoEntrar = document.getElementById('aviso-entrar');
+    var statusEntrarEmail = document.getElementById('status-entrar-email');
+    var campoCriarNome = document.getElementById('criar-nome');
+    var campoCriarEmail = document.getElementById('criar-email');
+    var campoCriarSenha = document.getElementById('criar-senha');
+    var avisoCriar = document.getElementById('aviso-criar');
+    var statusCriarEmail = document.getElementById('status-criar-email');
+
+    var botaoSair = document.getElementById('btn-sair');
+    var avisoConta = document.getElementById('aviso-conta');
+    var listaAgendamentosConta = document.getElementById('conta-agendamentos-lista');
+    var vazioAgendamentosConta = document.getElementById('conta-agendamentos-vazio');
+
+    /* ---------- ARMAZENAMENTO ---------- */
+    function lerJSON(chave, padrao) {
+      try {
+        var valor = JSON.parse(localStorage.getItem(chave) || 'null');
+        return valor == null ? padrao : valor;
+      } catch (erro) {
+        return padrao;
+      }
+    }
+
+    function salvarJSON(chave, valor) {
+      localStorage.setItem(chave, JSON.stringify(valor));
+    }
+
+    function lerUsuarios() {
+      var usuarios = lerJSON(CHAVE_USUARIOS, []);
+      return Array.isArray(usuarios) ? usuarios : [];
+    }
+
+    function lerSessao() {
+      var sessao = lerJSON(CHAVE_SESSAO, null);
+      if (!sessao || !sessao.email) return null;
+
+      var email = AnalisadorEmail.chave(sessao.email);
+      var existe = lerUsuarios().some(function (item) {
+        return AnalisadorEmail.chave(item && item.email) === email;
+      });
+
+      return existe ? sessao : null;
+    }
+
+    /* ---------- AGENDAMENTOS DO CLIENTE ---------- */
+    function lerPedidos() {
+      try {
+        var lista = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || '[]');
+        return Array.isArray(lista) ? lista : [];
+      } catch (erro) {
+        return [];
+      }
+    }
+
+    function estadoPedido(pedido) {
+      return pedido && (pedido.status === 'aceito' || pedido.status === 'recusado' || pedido.status === 'concluido')
+        ? pedido.status
+        : 'pendente';
+    }
+
+    function formatarDataConta(valor) {
+      var partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(valor || ''));
+      return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : (valor || '');
+    }
+
+    /* O pedido pertence à conta pelo e-mail; pedidos antigos (sem e-mail)
+       são identificados pelo nome do cliente. */
+    function pedidoDoUsuario(pedido, sessao) {
+      if (!pedido || !sessao || !sessao.email) return false;
+
+      if (pedido.emailConta) {
+        return AnalisadorEmail.chave(pedido.emailConta) === AnalisadorEmail.chave(sessao.email);
+      }
+
+      return String(pedido.nome || '').trim().toLowerCase() === String(sessao.nome || '').trim().toLowerCase();
+    }
+
+    function desenharAgendamentosConta() {
+      if (!listaAgendamentosConta || !vazioAgendamentosConta) return;
+
+      var sessao = lerSessao();
+      var pedidos = sessao
+        ? lerPedidos().filter(function (pedido) {
+          var estado = estadoPedido(pedido);
+          return pedidoDoUsuario(pedido, sessao) && estado !== 'recusado' && estado !== 'concluido';
+        }).reverse()
+        : [];
+
+      var pendentes = pedidos.filter(function (pedido) {
+        return estadoPedido(pedido) === 'pendente';
+      }).length;
+      var aceitos = pedidos.filter(function (pedido) {
+        return estadoPedido(pedido) === 'aceito';
+      }).length;
+      var tituloAgendamentos = document.getElementById('conta-agendamentos-titulo');
+      if (tituloAgendamentos) {
+        tituloAgendamentos.classList.toggle('tem-pendente', pendentes > 0);
+        tituloAgendamentos.classList.toggle('tem-aceito', pendentes === 0 && aceitos > 0);
+        if (pendentes > 0) {
+          var rotuloPendentes = pendentes === 1
+            ? 'Meus agendamentos — 1 pedido pendente'
+            : 'Meus agendamentos — ' + pendentes + ' pedidos pendentes';
+          tituloAgendamentos.setAttribute('aria-label', rotuloPendentes);
+          tituloAgendamentos.title = rotuloPendentes;
+        } else if (aceitos > 0) {
+          var rotuloAceitos = aceitos === 1
+            ? 'Meus agendamentos — 1 pedido aceito'
+            : 'Meus agendamentos — ' + aceitos + ' pedidos aceitos';
+          tituloAgendamentos.setAttribute('aria-label', rotuloAceitos);
+          tituloAgendamentos.title = rotuloAceitos;
+        } else {
+          tituloAgendamentos.removeAttribute('aria-label');
+          tituloAgendamentos.removeAttribute('title');
+        }
+      }
+
+      listaAgendamentosConta.replaceChildren();
+      vazioAgendamentosConta.hidden = pedidos.length > 0;
+
+      pedidos.forEach(function (pedido) {
+        var estado = estadoPedido(pedido);
+        var item = document.createElement('article');
+        item.className = 'conta-agendamento ' + estado;
+
+        var topo = document.createElement('div');
+        topo.className = 'conta-agendamento-topo';
+
+        var servico = document.createElement('span');
+        servico.className = 'conta-agendamento-servico';
+        servico.textContent = pedido.servico || 'Serviço';
+
+        var status = document.createElement('span');
+        status.className = 'conta-agendamento-status';
+        status.textContent = estado === 'aceito' ? 'Aceito' : estado === 'recusado' ? 'Recusado' : estado === 'concluido' ? 'Concluído' : 'Pendente';
+
+        var faixa = window.ServicosBarbearia ? ServicosBarbearia.formatarIntervalo(pedido) : '';
+        var info = document.createElement('p');
+        info.className = 'conta-agendamento-info';
+        info.textContent = 'Data: ' + formatarDataConta(pedido.data) + ' às ' + (faixa || pedido.horario || '--:--');
+
+        var mensagem = document.createElement('p');
+        mensagem.className = 'conta-agendamento-mensagem';
+        mensagem.textContent = estado === 'aceito'
+          ? 'Pedido aceito! O barbeiro está disponível para atender você neste horário.'
+          : estado === 'recusado'
+            ? 'Pedido recusado. O barbeiro está indisponível neste momento. Tente escolher outro horário.'
+            : estado === 'concluido'
+              ? 'Atendimento concluído. O barbeiro já prestou o serviço solicitado.'
+              : 'Seu pedido está aguardando a confirmação do barbeiro.';
+
+        topo.appendChild(servico);
+        topo.appendChild(status);
+        item.appendChild(topo);
+        item.appendChild(info);
+        item.appendChild(mensagem);
+        listaAgendamentosConta.appendChild(item);
+      });
+    }
+
+    /* ---------- DESTINO APÓS O LOGIN ---------- */
+    var PAGINAS_DE_VOLTA = ['area-reservada.html', 'pedidos.html', 'agendamento.html', 'index.html'];
+
+    function paginaDeVolta() {
+      try {
+        var voltar = new URLSearchParams(window.location.search).get('voltar');
+        if (!voltar) return '';
+        return PAGINAS_DE_VOLTA.indexOf(voltar) !== -1 ? voltar : '';
+      } catch (erro) {
+        return '';
+      }
+    }
+
+    function destinoAposLogin() {
+      return paginaDeVolta() || 'agendamento.html';
+    }
+
+    function destinoEhPainel() {
+      var destino = paginaDeVolta();
+      return destino === 'area-reservada.html' || destino === 'pedidos.html';
+    }
+
+    /* ---------- SENHA (HASH + SAL) ---------- */
+    function gerarSal() {
+      var bytes = new Uint8Array(16);
+      if (window.crypto && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.prototype.map.call(bytes, function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    }
+
+    function gerarHash(senha, sal) {
+      var texto = sal + '|' + senha;
+
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)).then(function (resultado) {
+          return Array.prototype.map.call(new Uint8Array(resultado), function (b) {
+            return b.toString(16).padStart(2, '0');
+          }).join('');
+        });
+      }
+
+      /* Reserva para navegadores sem Web Crypto (não é criptografia forte) */
+      var h1 = 0x811c9dc5;
+      var h2 = 0x01000193;
+      for (var i = 0; i < texto.length; i++) {
+        var codigo = texto.charCodeAt(i);
+        h1 = Math.imul(h1 ^ codigo, 16777619) >>> 0;
+        h2 = Math.imul(h2 + codigo, 2654435761) >>> 0;
+      }
+      return Promise.resolve('simples-' + h1.toString(16) + h2.toString(16));
+    }
+
+    /* ---------- VALIDAÇÕES ---------- */
+    /* Mostra, em tempo real, se o Gmail digitado é válido. */
+    function atualizarStatusEmail(campo, status, obrigatorio) {
+      if (!campo || !status) return null;
+
+      var analise = AnalisadorEmail.analisar(campo.value);
+      var vazio = !String(campo.value || '').trim();
+
+      status.classList.remove('ok', 'erro');
+
+      if (vazio) {
+        status.textContent = obrigatorio ? 'Use um endereço @gmail.com.' : '';
+        return analise;
+      }
+
+      if (analise.valido) {
+        status.textContent = 'Gmail válido: ' + analise.email;
+        status.classList.add('ok');
+      } else {
+        status.textContent = analise.motivo;
+        status.classList.add('erro');
+      }
+
+      return analise;
+    }
+
+    function ligarStatusEmail(campo, status, obrigatorio) {
+      atualizarStatusEmail(campo, status, obrigatorio);
+      ['input', 'change', 'blur'].forEach(function (evento) {
+        campo.addEventListener(evento, function () {
+          atualizarStatusEmail(campo, status, obrigatorio);
+        });
+      });
+    }
+
+    ligarStatusEmail(campoEntrarEmail, statusEntrarEmail, false);
+    ligarStatusEmail(campoCriarEmail, statusCriarEmail, true);
+
+    function nomeValido(nome) {
+      return nome.trim().length >= 3;
+    }
+
+    function senhaValida(senha) {
+      return String(senha || '').length >= SENHA_MINIMA;
+    }
+
+    function mostrarAviso(elemento, texto, sucesso) {
+      elemento.textContent = texto;
+      elemento.classList.toggle('sucesso', Boolean(sucesso));
+    }
+
+    /* ---------- ABAS ---------- */
+    function selecionarAba(qual, focar) {
+      var entrar = qual === 'entrar';
+      abaEntrar.setAttribute('aria-selected', String(entrar));
+      abaCriar.setAttribute('aria-selected', String(!entrar));
+      painelEntrar.hidden = !entrar;
+      painelCriar.hidden = entrar;
+      mostrarAviso(avisoEntrar, '');
+      mostrarAviso(avisoCriar, '');
+      if (focar !== false) (entrar ? campoEntrarEmail : campoCriarNome).focus();
+    }
+
+    abaEntrar.addEventListener('click', function () { selecionarAba('entrar'); });
+    abaCriar.addEventListener('click', function () { selecionarAba('criar'); });
+
+    /* ---------- MOSTRAR/OCULTAR SENHA ---------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.alternar-senha'), function (botao) {
+      botao.addEventListener('click', function () {
+        var campo = document.getElementById(botao.dataset.alvo);
+        if (!campo) return;
+        var vaiMostrar = campo.type === 'password';
+        campo.type = vaiMostrar ? 'text' : 'password';
+
+        var traco = botao.querySelector('.traco-olho');
+        if (traco) {
+          if (vaiMostrar) {
+            traco.setAttribute('hidden', '');
+          } else {
+            traco.removeAttribute('hidden');
+          }
+        }
+
+        botao.setAttribute('aria-pressed', String(vaiMostrar));
+        botao.setAttribute('aria-label', vaiMostrar ? 'Ocultar senha' : 'Mostrar senha');
+        botao.title = vaiMostrar ? 'Ocultar senha' : 'Mostrar senha';
+        campo.focus();
+      });
+    });
+
+    /* ---------- ESTADO LOGADO ---------- */
+    function atualizarTela() {
+      var sessao = lerSessao();
+
+      if (sessao) {
+        abas.hidden = true;
+        painelEntrar.hidden = true;
+        painelCriar.hidden = true;
+        painelConta.hidden = false;
+        introducaoPagina.hidden = true;
+        mostrarAviso(avisoConta, '');
+        desenharAgendamentosConta();
+        return;
+      }
+
+      abas.hidden = false;
+      painelConta.hidden = true;
+      introducaoPagina.hidden = false;
+      introducaoPagina.textContent = destinoEhPainel()
+        ? 'Entre na sua conta para liberar o acesso ao painel de administração.'
+        : 'Entre com seu Gmail ou crie uma conta para agendar seu horário.';
+      selecionarAba(painelCriar.hidden ? 'entrar' : 'criar', false);
+      desenharAgendamentosConta();
+    }
+
+    /* ---------- ENTRAR ---------- */
+    formEntrar.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      mostrarAviso(avisoEntrar, '');
+
+      var analise = AnalisadorEmail.analisar(campoEntrarEmail.value);
+      var email = analise.chave;
+      var senha = campoEntrarSenha.value;
+
+      if (!analise.valido) {
+        mostrarAviso(avisoEntrar, analise.motivo);
+        campoEntrarEmail.focus();
+        return;
+      }
+
+      if (!senha) {
+        mostrarAviso(avisoEntrar, 'Informe sua senha.');
+        campoEntrarSenha.focus();
+        return;
+      }
+
+      var usuario = lerUsuarios().filter(function (item) {
+        return AnalisadorEmail.chave(item && item.email) === email;
+      })[0];
+
+      if (!usuario) {
+        mostrarAviso(avisoEntrar, 'Não encontramos uma conta com este Gmail. Crie uma conta primeiro.');
+        return;
+      }
+
+      var botao = formEntrar.querySelector('button[type="submit"]');
+      botao.disabled = true;
+
+      gerarHash(senha, usuario.sal).then(function (hash) {
+        if (hash !== usuario.hash) {
+          mostrarAviso(avisoEntrar, 'Senha incorreta. Tente novamente.');
+          campoEntrarSenha.value = '';
+          campoEntrarSenha.focus();
+          return;
+        }
+
+        salvarJSON(CHAVE_SESSAO, {
+          nome: usuario.nome,
+          email: usuario.email,
+          entrouEm: new Date().toISOString()
+        });
+
+        if (window.SouzaDB) {
+          SouzaDB.registrarLogin({ nome: usuario.nome, email: usuario.email }, 'login');
+        }
+
+        mostrarAviso(avisoEntrar, 'Login realizado! Redirecionando...', true);
+        window.setTimeout(function () {
+          window.location.href = destinoAposLogin();
+        }, 700);
+      }).catch(function () {
+        mostrarAviso(avisoEntrar, 'Não foi possível validar a senha. Tente novamente.');
+      }).finally(function () {
+        botao.disabled = false;
+      });
+    });
+
+    /* ---------- CRIAR CONTA ---------- */
+    formCriar.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      mostrarAviso(avisoCriar, '');
+
+      var nome = campoCriarNome.value.trim();
+      var analise = AnalisadorEmail.analisar(campoCriarEmail.value);
+      var email = analise.email;
+      var senha = campoCriarSenha.value;
+
+      if (!nomeValido(nome)) {
+        mostrarAviso(avisoCriar, 'Informe seu nome completo.');
+        campoCriarNome.focus();
+        return;
+      }
+
+      if (!analise.valido) {
+        mostrarAviso(avisoCriar, analise.motivo);
+        campoCriarEmail.focus();
+        return;
+      }
+
+      if (!senhaValida(senha)) {
+        mostrarAviso(avisoCriar, 'A senha precisa ter pelo menos ' + SENHA_MINIMA + ' caracteres.');
+        campoCriarSenha.focus();
+        return;
+      }
+
+      var usuarios = lerUsuarios();
+      var jaExiste = usuarios.some(function (item) {
+        return AnalisadorEmail.chave(item && item.email) === analise.chave;
+      });
+
+      if (jaExiste) {
+        mostrarAviso(avisoCriar, 'Já existe uma conta com este Gmail. Use a aba “Entrar”.');
+        return;
+      }
+
+      var botao = formCriar.querySelector('button[type="submit"]');
+      botao.disabled = true;
+      var sal = gerarSal();
+
+      gerarHash(senha, sal).then(function (hash) {
+        var criadoEm = new Date().toISOString();
+        usuarios.push({
+          nome: nome,
+          email: email,
+          sal: sal,
+          hash: hash,
+          criadoEm: criadoEm
+        });
+
+        salvarJSON(CHAVE_USUARIOS, usuarios);
+        salvarJSON(CHAVE_SESSAO, {
+          nome: nome,
+          email: email,
+          entrouEm: new Date().toISOString()
+        });
+
+        if (window.SouzaDB) {
+          SouzaDB.registrarCadastro({
+            nome: nome,
+            email: email,
+            hash: hash,
+            sal: sal,
+            criadoEm: criadoEm
+          });
+          SouzaDB.registrarLogin({ nome: nome, email: email }, 'cadastro');
+        }
+
+        formCriar.reset();
+        atualizarStatusEmail(campoCriarEmail, statusCriarEmail, true);
+        mostrarAviso(avisoCriar, 'Conta criada! Redirecionando...', true);
+        window.setTimeout(function () {
+          window.location.href = destinoAposLogin();
+        }, 700);
+      }).catch(function () {
+        mostrarAviso(avisoCriar, 'Não foi possível criar a conta. Tente novamente.');
+      }).finally(function () {
+        botao.disabled = false;
+      });
+    });
+
+    /* ---------- SAIR ---------- */
+    botaoSair.addEventListener('click', function () {
+      var sessao = lerSessao();
+      try {
+        localStorage.removeItem(CHAVE_SESSAO);
+      } catch (erro) { /* ignora */ }
+      if (window.SouzaDB && sessao) {
+        SouzaDB.registrarLogin(sessao, 'logout');
+      }
+      campoEntrarSenha.value = '';
+      atualizarTela();
+      mostrarAviso(avisoEntrar, 'Você saiu da conta.');
+    });
+
+    window.addEventListener('storage', function (evento) {
+      if (evento.key === CHAVE_PEDIDOS || evento.key === CHAVE_SESSAO || evento.key === CHAVE_USUARIOS || evento.key === null) {
+        atualizarTela();
+      }
+    });
+
+    atualizarTela();
+  </script>
+</body>
+</html>

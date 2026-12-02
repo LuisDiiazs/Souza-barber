@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato — Souza Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --detalhe: #fff;
+      --texto-fraco: #aaaab2;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px;
+      place-items: center;
+      color: #f2f2f2;
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(35, 29, 21, 0.38), rgba(0, 0, 0, 0.9)),
+        linear-gradient(rgba(6, 6, 8, 0.66), rgba(6, 6, 8, 0.88)),
+        url('fundo.jfif') center / cover fixed,
+        #000;
+    }
+
+    .cartao-cadastro {
+      position: relative;
+      width: min(100%, 460px);
+      padding: 34px 40px 30px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(22, 21, 20, 0.96), rgba(8, 8, 10, 0.96));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 44px rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+    }
+
+    .cartao-cadastro::before {
+      position: absolute;
+      top: 0;
+      left: 18%;
+      width: 64%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--detalhe), transparent);
+      content: '';
+    }
+
+    .cabecalho {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .logo {
+      display: block;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 13px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 50%;
+      background: #000;
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.06), 0 10px 32px rgba(0, 0, 0, 0.55);
+      object-fit: cover;
+    }
+
+    .marca {
+      margin: 0;
+      color: #fff;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.02em;
+    }
+
+    .detalhe {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 13px 0 15px;
+      color: var(--detalhe);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .detalhe::before,
+    .detalhe::after {
+      width: 30px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.55);
+      content: '';
+    }
+
+    h1 {
+      margin: 0 0 7px;
+      font-size: 1.08rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .introducao {
+      margin: 0;
+      color: var(--texto-fraco);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 15px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #d8d5cf;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+      font: inherit;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus-visible {
+      border-color: var(--detalhe);
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.13);
+    }
+
+    input::placeholder {
+      color: #c7c7c7;
+      opacity: 1;
+    }
+
+    input::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      filter: invert(1);
+    }
+
+    button {
+      min-height: 48px;
+      margin-top: 4px;
+      border: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      background: #f2f2f2;
+      color: #111;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: var(--detalhe);
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.18);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .acoes-formulario {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .acoes-formulario button {
+      min-height: 48px;
+      margin: 0;
+      padding: 8px;
+      font-size: 0.82rem;
+    }
+
+    .aviso {
+      min-height: 1.4em;
+      margin: 0;
+      color: var(--detalhe);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .voltar {
+      display: block;
+      margin-top: 16px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 10px;
+      background: transparent;
+      color: #d8d5cf;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .voltar:hover,
+    .voltar:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .voltar:active {
+      transform: scale(0.99);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 14px;
+      }
+
+      .cartao-cadastro {
+        padding: 26px 20px 22px;
+      }
+
+      .logo {
+        width: 86px;
+        height: 86px;
+      }
+
+      .marca {
+        font-size: 1.4rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="cartao-cadastro">
+    <header class="cabecalho">
+      <img class="logo" src="souza imagem.jpeg" alt="Logo da Souza Barber Shop">
+      <p class="marca">Souza Barber Shop</p>
+      <p class="detalhe">Estilo em cada detalhe</p>
+      <h1>Agendamentos</h1>
+      <p class="introducao">Os agendamentos são combinados diretamente com a equipe pelo WhatsApp.</p>
+    </header>
+    <section style="text-align:center">
+      <a class="voltar" href="https://wa.me/5538998611257" target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
+    </section>
+
+    <a class="voltar" href="index.html">Voltar para o início</a>
+  </main>
+</body>
+</html>

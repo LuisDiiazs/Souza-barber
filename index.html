@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Souza Barber Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=18">
+</head>
+<body>
+
+  <!-- ANIMAÇÃO DE ENTRADA: 4 PLACAS VERTICAIS -->
+  <div class="entrada-placas" id="entrada-placas" aria-hidden="true">
+    <span class="placa"></span>
+    <span class="placa"></span>
+    <span class="placa"></span>
+    <span class="placa"></span>
+  </div>
+
+  <!-- FUNDO FIXO -->
+  <div class="fundo" aria-hidden="true"></div>
+
+  <main class="hero">
+
+    <header class="barra-superior">
+      <a class="barra-logo-link" href="area-reservada.html" aria-label="Abrir painel de controle" title="Painel de controle">
+        <img class="barra-logo" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+      </a>
+      <span class="barra-nome">
+        <span class="barra-nome-principal">Souza</span>
+        <span class="barra-nome-secundario">Barber Shop</span>
+      </span>
+      <a class="barra-login" id="link-conta" href="login.html">Entrar</a>
+      <a class="barra-agendar" href="agendamento.html">Agendar</a>
+    </header>
+
+    <!-- LOGO CENTRAL -->
+    <div class="logo-area">
+      <img class="logo-lateral" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+
+      <p class="logo-frase" aria-label="Renove seu visual na Souza Barber Shop. Praticidade e excelência em cada corte.">
+        <span id="frase-parte-1"></span><strong id="frase-destaque"></strong><span id="frase-parte-2"></span>
+      </p>
+    </div>
+
+    <!-- SELO DE ABERTO/FECHADO — LATERAL ESQUERDA -->
+    <div class="status-selo fechado" id="status-selo" role="status" aria-live="polite">
+      <span class="status-selo-texto" id="status-selo-texto">Fechado</span>
+    </div>
+
+    <!-- Faixa horizontal fixa -->
+    <div class="faixas-area">
+      <div class="faixa">
+        <div class="faixa-conteudo">
+          <span>SOUZA BARBER SHOP — A BARBEARIA MAIS BRABA</span>
+          <span aria-hidden="true">SOUZA BARBER SHOP — A BARBEARIA MAIS BRABA</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <aside class="aviso-indisponivel" id="aviso-indisponivel" role="alert" aria-live="assertive" hidden>
+    <div class="aviso-indisponivel-icone" aria-hidden="true">!</div>
+    <div class="aviso-indisponivel-conteudo">
+      <strong>Agendamento indisponível</strong>
+      <p>O barbeiro não está disponível neste momento. Tente novamente mais tarde.</p>
+    </div>
+    <button class="aviso-indisponivel-fechar" type="button" aria-label="Fechar aviso">&times;</button>
+  </aside>
+
+  <!-- =========================================
+       CONTATO — REDES E SERVIÇOS
+       ========================================= -->
+  <section class="contato" aria-labelledby="contato-titulo">
+    <h2 class="contato-titulo" id="contato-titulo">Galeria de Cortes</h2>
+    <p class="contato-sub">Por trás desse novo corte de cabelo, tem uma nova mentalidade</p>
+
+    <div class="contato-banner-linha" aria-label="Carrossel de imagens da barbearia. Deslize para navegar pelas imagens.">
+      <div class="contato-bloco-vazio posicao-esquerda" aria-hidden="true"></div>
+      <div class="contato-bloco-vazio posicao-central" aria-hidden="true"></div>
+      <div class="contato-bloco-vazio posicao-direita" aria-hidden="true"></div>
+    </div>
+
+  </section>
+
+  <!-- =========================================
+       INSTAGRAM — DESTAQUE ACIMA DO RODAPÉ
+       ========================================= -->
+  <section class="instagram-faixa" aria-labelledby="instagram-titulo">
+    <a class="instagram-link" href="https://www.instagram.com/souza.babershop/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Souza Barber Shop: @souza.babershop">
+      <span class="instagram-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <defs>
+            <radialGradient id="instagram-gradiente" cx="28%" cy="110%" r="150%">
+              <stop offset="0%" stop-color="#fdf497"/>
+              <stop offset="12%" stop-color="#fdf497"/>
+              <stop offset="42%" stop-color="#fd5949"/>
+              <stop offset="64%" stop-color="#d6249f"/>
+              <stop offset="100%" stop-color="#285AEB"/>
+            </radialGradient>
+          </defs>
+          <rect width="24" height="24" rx="6.2" fill="url(#instagram-gradiente)"/>
+          <rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <circle cx="16.7" cy="7.3" r="1.15" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="instagram-texto" id="instagram-titulo">@souza.babershop</span>
+    </a>
+  </section>
+
+  <footer class="rodape">
+    <div class="rodape-conteudo">
+      <section class="rodape-coluna rodape-marca-coluna" aria-labelledby="rodape-marca">
+        <p class="rodape-marca" id="rodape-marca">SOUZA BARBER SHOP</p>
+        <p class="rodape-frase">Estilo, cuidado e confiança em cada corte. Um espaço para renovar o visual e sair se sentindo bem.</p>
+      </section>
+
+      <nav class="rodape-coluna" aria-label="Redes sociais e contato">
+        <h2>Fale com a gente</h2>
+        <ul class="rodape-lista">
+          <li>
+            <a class="rodape-contato-link" href="https://wa.me/5538998611257" target="_blank" rel="noopener noreferrer">
+              <svg class="rodape-contato-icone whatsapp" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l5.9-1.5A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7 0a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.2-.7l.5-.6.2-.5a.6.6 0 0 0 0-.6c-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5H7.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5.1.8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4s-.3-.2-.6-.4Z"/>
+              </svg>
+              <span class="rodape-contato-texto"><strong>WhatsApp</strong><span>+55 (38) 99861-1257</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="rodape-contato-link" href="https://www.instagram.com/souza.babershop/" target="_blank" rel="noopener noreferrer">
+              <svg class="rodape-contato-icone instagram" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rodape-instagram-gradiente" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#feda75"/>
+                    <stop offset=".35" stop-color="#fa7e1e"/>
+                    <stop offset=".62" stop-color="#d62976"/>
+                    <stop offset="1" stop-color="#4f5bd5"/>
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#rodape-instagram-gradiente)"/>
+                <rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="1.7"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.7"/>
+                <circle cx="16.2" cy="7.8" r="1" fill="#fff"/>
+              </svg>
+              <span>Instagram: @souza.babershop</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <section class="rodape-coluna" aria-labelledby="rodape-informacoes">
+        <h2 id="rodape-informacoes">Informações</h2>
+        <ul class="rodape-lista">
+          <li>Agendamentos e dúvidas pelo WhatsApp</li>
+          <li>Acompanhe os cortes pelo Instagram</li>
+          <li>Consulte disponibilidade antes de ir</li>
+        </ul>
+      </section>
+
+      <section class="rodape-coluna" aria-labelledby="rodape-desenvolvedor">
+        <h2 id="rodape-desenvolvedor">Desenvolvedor</h2>
+        <ul class="rodape-lista">
+          <li>
+            <a class="rodape-contato-link" href="https://www.instagram.com/iamluis_dias/" target="_blank" rel="noopener noreferrer">
+              <svg class="rodape-contato-icone instagram" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <linearGradient id="desenvolvedor-instagram-gradiente" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#feda75"/>
+                    <stop offset=".35" stop-color="#fa7e1e"/>
+                    <stop offset=".62" stop-color="#d62976"/>
+                    <stop offset="1" stop-color="#4f5bd5"/>
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#desenvolvedor-instagram-gradiente)"/>
+                <rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="1.7"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.7"/>
+                <circle cx="16.2" cy="7.8" r="1" fill="#fff"/>
+              </svg>
+              <span>@iamluis_dias</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <hr class="rodape-divisor">
+    <small class="rodape-copy">&copy; 2026 Souza Barber Shop. Todos os direitos reservados.</small>
+  </footer>
+
+  <script src="email-comum.js"></script>
+  <script src="supabase-comum.js?v=4"></script>
+  <script src="script.js?v=11"></script>
+
+</body>
+</html>

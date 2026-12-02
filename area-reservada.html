@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel de Controle — Souza Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="painel.css?v=3">
+</head>
+<body>
+
+  <!-- ================= ACESSO (PIN) ================= -->
+  <div class="login-tela" id="tela-login">
+    <main class="login-cartao">
+      <a class="login-voltar" href="index.html" aria-label="Voltar para o site" title="Voltar para o site">&times;</a>
+      <img class="login-logo" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+      <h1>Painel de Controle</h1>
+      <p>Digite o PIN para acessar o painel.</p>
+      <form id="form-pin">
+        <label for="campo-pin">
+          PIN de acesso
+          <span class="campo-pin">
+            <input id="campo-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required autofocus>
+            <button class="alternar-pin" id="alternar-pin" type="button" aria-label="Mostrar PIN" aria-pressed="false" title="Mostrar PIN">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path id="traco-olho" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </span>
+        </label>
+        <button class="btn-primario" type="submit">Entrar</button>
+        <p id="mensagem-pin" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+  </div>
+
+  <!-- ================= PAINEL ================= -->
+  <div class="painel" id="tela-painel" hidden>
+    <header class="topo">
+      <img class="topo-logo" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+      <div class="topo-titulos">
+        <h1 class="topo-titulo">Painel de Controle</h1>
+        <p class="topo-sub">Souza Barber Shop — administração do site</p>
+      </div>
+      <div class="topo-acoes">
+        <a class="btn-secundario" href="index.html">Ver site</a>
+        <button class="btn-secundario btn-sair" id="btn-sair" type="button" data-icone-sair>Sair</button>
+      </div>
+    </header>
+
+    <nav class="abas" aria-label="Seções do painel">
+      <a class="aba ativa" href="area-reservada.html" aria-current="page">Painel</a>
+      <a class="aba" href="pedidos.html">Pedidos<span class="contador-pedidos-pendentes" data-contador-pedidos-pendentes hidden>0</span></a>
+    </nav>
+
+    <div class="grade">
+
+      <!-- STATUS -->
+      <section class="card card-largo" aria-labelledby="titulo-status">
+        <div class="card-cabecalho">
+          <h2 id="titulo-status">Status da barbearia</h2>
+          <span class="etiqueta fechado" id="etiqueta-status">Fechado</span>
+        </div>
+        <p class="card-legenda">Define o selo que aparece no site (Aberto / Fechado).</p>
+        <div class="botoes-status">
+          <button class="btn-status aberto" id="definir-aberto" type="button">Aberto</button>
+          <button class="btn-status fechado" id="definir-fechado" type="button">Fechado</button>
+        </div>
+        <p class="feedback" id="mensagem-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- SERVIÇOS -->
+      <section class="card card-largo" aria-labelledby="titulo-servicos">
+        <div class="card-cabecalho">
+          <h2 id="titulo-servicos">Serviços</h2>
+          <span class="etiqueta" id="contador-servicos">3</span>
+        </div>
+        <p class="card-legenda">Adicione ou remova os serviços que os clientes podem escolher no agendamento.</p>
+        <form class="servicos-adicionar" id="form-novo-servico">
+          <label for="novo-servico">
+            Nome do serviço
+            <input class="servicos-campo" id="novo-servico" name="servico" type="text" maxlength="70" autocomplete="off" placeholder="Ex.: Degradê" required>
+          </label>
+          <button class="btn-primario" type="submit">Adicionar serviço</button>
+        </form>
+        <p class="feedback" id="servicos-feedback" role="status" aria-live="polite"></p>
+        <div class="servicos-lista" id="lista-servicos"></div>
+      </section>
+
+      <!-- GALERIA -->
+      <section class="card card-largo" aria-labelledby="titulo-galeria">
+        <div class="card-cabecalho">
+          <h2 id="titulo-galeria">Galeria do carrossel</h2>
+          <span class="etiqueta" id="contador-galeria">0</span>
+        </div>
+        <p class="card-legenda">Adicione quantas imagens quiser. Elas aparecem no carrossel do site.</p>
+        <input class="galeria-campo" id="galeria-arquivos" type="file" accept="image/*" multiple>
+        <p class="feedback" id="galeria-feedback" role="status" aria-live="polite"></p>
+        <div class="galeria-lista" id="galeria-lista"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="icone-sair.js"></script>
+  <script src="painel-comum.js"></script>
+  <script src="servicos-comum.js?v=2"></script>
+  <script src="supabase-comum.js?v=4"></script>
+  <script>
+    'use strict';
+
+    var CHAVE_STATUS = Painel.chaves.status;
+    var CHAVE_GALERIA = Painel.chaves.galeria;
+    var CHAVE_SERVICOS = ServicosBarbearia.chave;
+
+    var etiquetaStatus = document.getElementById('etiqueta-status');
+    var mensagemStatus = document.getElementById('mensagem-status');
+    var btnAberto = document.getElementById('definir-aberto');
+    var btnFechado = document.getElementById('definir-fechado');
+    var galeriaArquivos = document.getElementById('galeria-arquivos');
+    var galeriaLista = document.getElementById('galeria-lista');
+    var galeriaFeedback = document.getElementById('galeria-feedback');
+    var contadorGaleria = document.getElementById('contador-galeria');
+    var formularioNovoServico = document.getElementById('form-novo-servico');
+    var campoNovoServico = document.getElementById('novo-servico');
+    var listaServicos = document.getElementById('lista-servicos');
+    var contadorServicos = document.getElementById('contador-servicos');
+    var servicosFeedback = document.getElementById('servicos-feedback');
+
+    /* ---------- STATUS ---------- */
+    function lerStatus() {
+      try {
+        return localStorage.getItem(CHAVE_STATUS) === 'aberto' ? 'aberto' : 'fechado';
+      } catch (erro) {
+        return 'fechado';
+      }
+    }
+
+    function desenharStatus() {
+      var status = lerStatus();
+      var aberto = status === 'aberto';
+      etiquetaStatus.textContent = aberto ? 'Aberto' : 'Fechado';
+      etiquetaStatus.className = 'etiqueta ' + status;
+      btnAberto.classList.toggle('ativo', aberto);
+      btnFechado.classList.toggle('ativo', !aberto);
+    }
+
+    function definirStatus(status) {
+      if (!window.SouzaDB) {
+        mensagemStatus.textContent = 'Não foi possível conectar ao banco. O status não foi compartilhado.';
+        return;
+      }
+
+      btnAberto.disabled = true;
+      btnFechado.disabled = true;
+      mensagemStatus.textContent = 'Salvando status...';
+      SouzaDB.definirStatusBarbearia(status).then(function (ok) {
+        if (!ok) {
+          mensagemStatus.textContent = 'Não foi possível compartilhar o status. Verifique a conexão e tente novamente.';
+          return;
+        }
+
+        try { localStorage.setItem(CHAVE_STATUS, status); } catch (erro) { /* cache opcional */ }
+        desenharStatus();
+        window.dispatchEvent(new CustomEvent('souza:status-atualizado', { detail: status }));
+        mensagemStatus.textContent = 'Status atualizado para ' + (status === 'aberto' ? 'Aberto.' : 'Fechado.');
+        setTimeout(function () { mensagemStatus.textContent = ''; }, 4000);
+      }).catch(function () {
+        mensagemStatus.textContent = 'Não foi possível compartilhar o status. Verifique a conexão e tente novamente.';
+      }).then(function () {
+        btnAberto.disabled = false;
+        btnFechado.disabled = false;
+      });
+    }
+
+    btnAberto.addEventListener('click', function () { definirStatus('aberto'); });
+    btnFechado.addEventListener('click', function () { definirStatus('fechado'); });
+
+    /* ---------- SERVIÇOS ---------- */
+    function salvarListaServicos(servicos, mensagem) {
+      if (!window.SouzaDB) {
+        servicosFeedback.textContent = 'Não foi possível conectar ao banco. Os serviços não foram compartilhados.';
+        return Promise.resolve(false);
+      }
+
+      servicosFeedback.textContent = 'Salvando serviços...';
+      return SouzaDB.sincronizarServicos(servicos).then(function (ok) {
+        if (!ok) {
+          servicosFeedback.textContent = 'Não foi possível compartilhar os serviços. Verifique a conexão e tente novamente.';
+          return false;
+        }
+
+        ServicosBarbearia.salvar(servicos);
+        desenharServicos();
+        servicosFeedback.textContent = mensagem;
+        return true;
+      }).catch(function () {
+        servicosFeedback.textContent = 'Não foi possível salvar os serviços. Tente novamente.';
+        return false;
+      });
+    }
+
+    function desenharServicos() {
+      var servicos = ServicosBarbearia.ler();
+      contadorServicos.textContent = String(servicos.length);
+      campoNovoServico.disabled = servicos.length >= ServicosBarbearia.maximo;
+      formularioNovoServico.querySelector('button[type="submit"]').disabled = servicos.length >= ServicosBarbearia.maximo;
+      listaServicos.replaceChildren();
+
+      servicos.forEach(function (servico, indice) {
+        var item = document.createElement('div');
+        item.className = 'servico-item';
+
+        var nome = document.createElement('span');
+        nome.className = 'servico-nome';
+        nome.textContent = servico;
+
+        var remover = document.createElement('button');
+        remover.className = 'servico-remover';
+        remover.type = 'button';
+        remover.textContent = 'Remover';
+        remover.setAttribute('aria-label', 'Remover serviço ' + servico);
+        remover.addEventListener('click', function () {
+          var atuais = ServicosBarbearia.ler();
+          if (atuais.length <= 1) {
+            servicosFeedback.textContent = 'Mantenha pelo menos um serviço disponível.';
+            return;
+          }
+          atuais.splice(indice, 1);
+          salvarListaServicos(atuais, 'Serviço removido.');
+        });
+
+        item.appendChild(nome);
+        item.appendChild(remover);
+        listaServicos.appendChild(item);
+      });
+    }
+
+    formularioNovoServico.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var nome = campoNovoServico.value.trim().replace(/\s+/g, ' ');
+      var servicos = ServicosBarbearia.ler();
+      if (!nome) {
+        servicosFeedback.textContent = 'Informe um nome para o serviço.';
+        campoNovoServico.focus();
+        return;
+      }
+      if (servicos.length >= ServicosBarbearia.maximo) {
+        servicosFeedback.textContent = 'Você chegou ao limite de 30 serviços.';
+        return;
+      }
+      if (servicos.some(function (servico) { return servico.toLowerCase() === nome.toLowerCase(); })) {
+        servicosFeedback.textContent = 'Já existe um serviço com esse nome.';
+        campoNovoServico.focus();
+        return;
+      }
+      servicos.push(nome);
+      salvarListaServicos(servicos, 'Serviço adicionado para todos os usuários.').then(function (salvo) {
+        if (!salvo) return;
+        formularioNovoServico.reset();
+        campoNovoServico.focus();
+      });
+    });
+
+    function atualizarServicosRecebidos(evento) {
+      if (!Array.isArray(evento.detail) || evento.detail.length === 0) return;
+      if (ServicosBarbearia.aplicarListaRemota(evento.detail)) desenharServicos();
+    }
+
+    window.addEventListener('souza:servicos-atualizados', atualizarServicosRecebidos);
+
+    /* ---------- GALERIA ---------- */
+    var galeriaCompartilhada = null;
+    var galeriaInicializada = false;
+    var galeriaMigrando = false;
+    var CHAVE_GALERIA_MIGRADA = 'souza-galeria-migrada';
+
+    function lerGaleriaLocal() {
+      var imagens = Painel.lerJSON(CHAVE_GALERIA, []);
+      if (!Array.isArray(imagens)) return [];
+      return imagens.filter(function (imagem) {
+        return imagem && typeof imagem.nome === 'string' &&
+          typeof imagem.src === 'string' && imagem.src.indexOf('data:image/') === 0;
+      });
+    }
+
+    function lerGaleria() {
+      return Array.isArray(galeriaCompartilhada) ? galeriaCompartilhada : lerGaleriaLocal();
+    }
+
+    function desenharGaleria() {
+      var imagens = lerGaleria();
+      contadorGaleria.textContent = String(imagens.length);
+      galeriaLista.replaceChildren();
+      if (imagens.length === 0) {
+        var vazio = document.createElement('p');
+        vazio.className = 'galeria-vazia';
+        vazio.textContent = 'Nenhuma imagem adicionada.';
+        galeriaLista.appendChild(vazio);
+        return;
+      }
+      imagens.forEach(function (imagem, indice) {
+        var item = document.createElement('div');
+        item.className = 'galeria-item';
+        var img = document.createElement('img');
+        img.src = imagem.src;
+        img.alt = imagem.nome;
+        var remover = document.createElement('button');
+        remover.type = 'button';
+        remover.className = 'galeria-remover';
+        remover.setAttribute('aria-label', 'Remover ' + imagem.nome);
+        remover.title = 'Remover';
+        remover.textContent = '×';
+        remover.disabled = !imagem.id || !window.SouzaDB;
+        remover.addEventListener('click', function () {
+          var atual = lerGaleria()[indice];
+          if (!atual || !atual.id) return;
+          remover.disabled = true;
+          SouzaDB.removerImagemGaleria(atual.id).then(function (ok) {
+            if (!ok) {
+              galeriaFeedback.textContent = 'Não foi possível remover a imagem compartilhada. Tente novamente.';
+              remover.disabled = false;
+              return;
+            }
+            galeriaCompartilhada = lerGaleria().filter(function (item) { return item.id !== atual.id; });
+            desenharGaleria();
+            galeriaFeedback.textContent = 'Imagem removida para todos.';
+          });
+        });
+        item.appendChild(img);
+        item.appendChild(remover);
+        galeriaLista.appendChild(item);
+      });
+    }
+
+    function gerarIdImagem() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function receberGaleria(imagens) {
+      galeriaCompartilhada = imagens;
+      desenharGaleria();
+      if (galeriaInicializada || galeriaMigrando || !window.SouzaDB) return;
+      galeriaInicializada = true;
+
+      try {
+        if (localStorage.getItem(CHAVE_GALERIA_MIGRADA) === 'sim') return;
+      } catch (erro) { /* tenta migrar as imagens locais */ }
+
+      var antigas = lerGaleriaLocal();
+      if (!antigas.length) {
+        try { localStorage.setItem(CHAVE_GALERIA_MIGRADA, 'sim'); } catch (erro) { /* segue */ }
+        return;
+      }
+
+      antigas.forEach(function (imagem) {
+        if (!imagem.id) imagem.id = gerarIdImagem();
+      });
+      try { Painel.salvarJSON(CHAVE_GALERIA, antigas); } catch (erro) { /* a migração ainda pode prosseguir */ }
+
+      galeriaMigrando = true;
+      var tarefas = Promise.resolve([]);
+      antigas.forEach(function (imagem) {
+        tarefas = tarefas.then(function (resultados) {
+          return SouzaDB.salvarImagemGaleria(imagem.id, imagem.nome, imagem.src).then(function (ok) {
+            resultados.push(ok);
+            return resultados;
+          });
+        });
+      });
+      tarefas.then(function (resultados) {
+        galeriaMigrando = false;
+        if (!resultados.every(function (resultado) { return resultado === true; })) {
+          galeriaFeedback.textContent = 'Algumas imagens antigas não foram compartilhadas. Tente adicioná-las novamente.';
+          return;
+        }
+        try { localStorage.setItem(CHAVE_GALERIA_MIGRADA, 'sim'); } catch (erro) { /* segue */ }
+        return SouzaDB.listarImagensGaleria().then(function (lista) {
+          if (Array.isArray(lista)) receberGaleria(lista);
+        });
+      });
+    }
+
+    function lerArquivoComoDataUrl(arquivo) {
+      return new Promise(function (resolve, reject) {
+        var leitor = new FileReader();
+        leitor.onload = function () {
+          if (typeof leitor.result !== 'string') {
+            reject(new Error('Formato de imagem inválido.'));
+            return;
+          }
+          resolve(leitor.result);
+        };
+        leitor.onerror = function () { reject(new Error('Falha ao ler arquivo.')); };
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    galeriaArquivos.addEventListener('change', async function () {
+      var arquivos = Array.prototype.slice.call(galeriaArquivos.files || []);
+      if (arquivos.length === 0) return;
+      galeriaFeedback.textContent = '';
+      var erros = [];
+      var adicionadas = 0;
+
+      for (var i = 0; i < arquivos.length; i++) {
+        var arquivo = arquivos[i];
+        if (!arquivo.type || arquivo.type.indexOf('image/') !== 0) {
+          erros.push(arquivo.name + ': use um arquivo de imagem.');
+          continue;
+        }
+
+        var src;
+        try {
+          src = await lerArquivoComoDataUrl(arquivo);
+        } catch (erro) {
+          erros.push(arquivo.name + ': não foi possível ler o arquivo.');
+          continue;
+        }
+
+        var id = gerarIdImagem();
+        var salvo = window.SouzaDB
+          ? await SouzaDB.salvarImagemGaleria(id, arquivo.name, src)
+          : false;
+        if (salvo) {
+          adicionadas++;
+          galeriaCompartilhada = (galeriaCompartilhada || []).concat([{
+            id: id,
+            nome: arquivo.name,
+            src: src
+          }]);
+        } else {
+          erros.push(arquivo.name + ': não foi possível compartilhar a imagem. Verifique a conexão e tente novamente.');
+        }
+      }
+
+      galeriaArquivos.value = '';
+      desenharGaleria();
+      galeriaFeedback.style.color = erros.length ? '#ff9a9a' : '';
+      var resumo = adicionadas ? adicionadas + ' imagem(ns) adicionada(s).' : '';
+      if (erros.length) {
+        galeriaFeedback.textContent = (resumo + ' ' + erros.join(' ')).trim();
+      } else {
+        galeriaFeedback.textContent = (resumo + ' Visível para todos os usuários.').trim();
+      }
+    });
+
+    /* Atualizações externas (outra aba) */
+    window.addEventListener('storage', function (evento) {
+      if (evento.key === CHAVE_STATUS) desenharStatus();
+      if (evento.key === CHAVE_GALERIA) desenharGaleria();
+      if (evento.key === CHAVE_SERVICOS) desenharServicos();
+    });
+    window.addEventListener('souza:status-atualizado', function (evento) {
+      try { localStorage.setItem(CHAVE_STATUS, evento.detail); } catch (erro) { /* cache opcional */ }
+      desenharStatus();
+    });
+    window.addEventListener('souza:galeria-atualizada', function (evento) {
+      receberGaleria(evento.detail);
+    });
+
+    desenharStatus();
+    desenharGaleria();
+    desenharServicos();
+    if (window.SouzaDB) {
+      SouzaDB.listarServicos().then(function (servicos) {
+        if (!Array.isArray(servicos)) {
+          servicosFeedback.textContent = 'Não foi possível carregar os serviços compartilhados.';
+          return;
+        }
+        if (servicos.length) {
+          ServicosBarbearia.aplicarListaRemota(servicos);
+          desenharServicos();
+          return;
+        }
+        return salvarListaServicos(ServicosBarbearia.ler(), 'Serviços iniciais publicados para todos os usuários.');
+      });
+      SouzaDB.iniciarSincronizacaoPublica();
+    }
+  </script>
+</body>
+</html>

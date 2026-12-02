@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pedidos — Souza Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="painel.css?v=3">
+</head>
+<body>
+
+  <!-- ================= ACESSO (PIN) ================= -->
+  <div class="login-tela" id="tela-login">
+    <main class="login-cartao">
+      <a class="login-voltar" href="index.html" aria-label="Voltar para o site" title="Voltar para o site">&times;</a>
+      <img class="login-logo" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+      <h1>Painel de Controle</h1>
+      <p>Digite o PIN para acessar o painel.</p>
+      <form id="form-pin">
+        <label for="campo-pin">
+          PIN de acesso
+          <span class="campo-pin">
+            <input id="campo-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required autofocus>
+            <button class="alternar-pin" id="alternar-pin" type="button" aria-label="Mostrar PIN" aria-pressed="false" title="Mostrar PIN">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path id="traco-olho" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </span>
+        </label>
+        <button class="btn-primario" type="submit">Entrar</button>
+        <p id="mensagem-pin" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+  </div>
+
+  <!-- ================= PEDIDOS ================= -->
+  <div class="painel" id="tela-painel" hidden>
+    <header class="topo">
+      <img class="topo-logo" src="souza imagem.jpeg" alt="Logo Souza Barber Shop">
+      <div class="topo-titulos">
+        <h1 class="topo-titulo">Pedidos</h1>
+        <p class="topo-sub">Souza Barber Shop — agendamentos recebidos</p>
+      </div>
+      <div class="topo-acoes">
+        <a class="btn-secundario" href="index.html">Ver site</a>
+        <button class="btn-secundario btn-sair" id="btn-sair" type="button" data-icone-sair>Sair</button>
+      </div>
+    </header>
+
+    <nav class="abas" aria-label="Seções do painel">
+      <a class="aba" href="area-reservada.html">Painel</a>
+      <a class="aba ativa" href="pedidos.html" aria-current="page">Pedidos<span class="contador-pedidos-pendentes" data-contador-pedidos-pendentes hidden>0</span></a>
+    </nav>
+
+    <section class="card" aria-labelledby="titulo-pedidos">
+      <div class="card-cabecalho">
+        <h2 id="titulo-pedidos">Pedidos de agendamento</h2>
+        <span class="etiqueta" id="contador-pedidos">0</span>
+      </div>
+      <p class="card-legenda">Todos os agendamentos solicitados pelo site.</p>
+      <p class="feedback" id="feedback-pedidos" role="status" aria-live="polite"></p>
+      <div class="pedidos-lista" id="lista-pedidos"></div>
+      <p class="galeria-vazia" id="pedidos-vazios">Nenhum pedido pendente ou em atendimento.</p>
+    </section>
+  </div>
+
+  <script src="icone-sair.js"></script>
+  <script src="painel-comum.js"></script>
+  <script src="servicos-comum.js?v=2"></script>
+  <script src="supabase-comum.js?v=4"></script>
+  <script>
+    'use strict';
+
+    var CHAVE_PEDIDOS = Painel.chaves.pedidos;
+
+    var listaPedidos = document.getElementById('lista-pedidos');
+    var pedidosVazios = document.getElementById('pedidos-vazios');
+    var contadorPedidos = document.getElementById('contador-pedidos');
+    var feedbackPedidos = document.getElementById('feedback-pedidos');
+
+    function estadoPedido(pedido) {
+      return pedido && (pedido.status === 'aceito' || pedido.status === 'recusado' || pedido.status === 'concluido')
+        ? pedido.status
+        : 'pendente';
+    }
+
+    function numeroWhatsApp(pedido) {
+      var celular = String(pedido && pedido.celular || '').replace(/\D/g, '');
+      if (celular.length === 10 || celular.length === 11) celular = '55' + celular;
+      return celular.length >= 12 && celular.length <= 15 ? celular : '';
+    }
+
+    function linkWhatsApp(pedido) {
+      var celular = numeroWhatsApp(pedido);
+      if (!celular) return '';
+
+      var saudacao = pedido.nome ? 'Olá, ' + pedido.nome + '!' : 'Olá!';
+      var faixaHorario = ServicosBarbearia.formatarIntervalo(pedido);
+      var mensagem = saudacao + ' Seu pedido de agendamento para ' + (pedido.servico || 'o serviço solicitado') +
+        ', no dia ' + Painel.formatarData(pedido.data) + ' às ' + (faixaHorario || pedido.horario || '--:--') +
+        ', foi aceito pela Souza Barber Shop. Esperamos você!';
+      return 'https://wa.me/' + celular + '?text=' + encodeURIComponent(mensagem);
+    }
+
+    function abrirWhatsApp(pedido) {
+      var link = linkWhatsApp(pedido);
+      if (!link) return 'invalido';
+
+      var aba = window.open(link, '_blank');
+      if (!aba) return 'bloqueado';
+      aba.opener = null;
+      return 'aberto';
+    }
+
+    function atualizarEstadoPedido(id, novoEstado) {
+      var pedidos = Painel.lerPedidos();
+      var pedido = pedidos.find(function (item) { return item.id === id; });
+      if (!pedido) return false;
+      var estadoAtual = estadoPedido(pedido);
+      if ((novoEstado === 'concluido' && estadoAtual !== 'aceito') ||
+          (novoEstado !== 'concluido' && estadoAtual !== 'pendente')) return false;
+
+      if (novoEstado === 'aceito') {
+        var novoIntervalo = ServicosBarbearia.intervaloDoPedido(pedido);
+        var conflito = pedidos.some(function (outroPedido) {
+          if (outroPedido.id === id || estadoPedido(outroPedido) !== 'aceito') return false;
+          if (outroPedido.data !== pedido.data) return false;
+          return ServicosBarbearia.haConflito(novoIntervalo, ServicosBarbearia.intervaloDoPedido(outroPedido));
+        });
+        if (conflito) {
+          feedbackPedidos.textContent = 'Esse período conflita com outro pedido já aceito. Recuse este pedido ou combine outro horário com o cliente.';
+          return false;
+        }
+      }
+
+      pedido.status = novoEstado;
+      pedido.atualizadoEm = new Date().toISOString();
+      try {
+        Painel.salvarJSON(CHAVE_PEDIDOS, pedidos);
+        if (window.SouzaDB) {
+          SouzaDB.salvarAgendamento(pedido);
+        }
+        desenharPedidos();
+        feedbackPedidos.textContent = novoEstado === 'aceito'
+          ? 'Pedido aceito.'
+          : novoEstado === 'recusado'
+            ? 'Pedido recusado. O cliente verá que o barbeiro está indisponível nesse horário.'
+            : 'Atendimento concluído. O horário foi liberado para novos pedidos.';
+        return true;
+      } catch (erro) {
+        feedbackPedidos.textContent = 'Não foi possível atualizar o pedido. Tente novamente.';
+        return false;
+      }
+    }
+
+    function pedidoConflitante(pedido, pedidos) {
+      if (estadoPedido(pedido) !== 'pendente') return null;
+
+      var intervalo = ServicosBarbearia.intervaloDoPedido(pedido);
+      if (!intervalo) return null;
+
+      return pedidos.filter(function (outro) {
+        return outro.id !== pedido.id &&
+          estadoPedido(outro) === 'aceito' &&
+          outro.data === pedido.data &&
+          ServicosBarbearia.haConflito(intervalo, ServicosBarbearia.intervaloDoPedido(outro));
+      })[0] || null;
+    }
+
+    function desenharPedidos() {
+      var pedidos = Painel.lerPedidos().filter(function (pedido) {
+        var estado = estadoPedido(pedido);
+        return estado !== 'recusado' && estado !== 'concluido';
+      }).reverse();
+      contadorPedidos.textContent = String(pedidos.length);
+      listaPedidos.replaceChildren();
+      pedidosVazios.hidden = pedidos.length > 0;
+
+      pedidos.forEach(function (pedido) {
+        var estado = estadoPedido(pedido);
+        var item = document.createElement('article');
+        item.className = 'pedido ' + estado;
+
+        var topo = document.createElement('div');
+        topo.className = 'pedido-topo';
+        var nome = document.createElement('p');
+        nome.className = 'pedido-nome';
+        nome.textContent = pedido.nome || 'Cliente';
+        var servico = document.createElement('span');
+        servico.className = 'pedido-servico';
+        servico.textContent = pedido.servico || 'Serviço';
+        var status = document.createElement('span');
+        status.className = 'pedido-status ' + estado;
+        status.textContent = estado === 'aceito' ? 'Aceito' : estado === 'recusado' ? 'Recusado' : estado === 'concluido' ? 'Concluído' : 'Aguardando';
+        topo.appendChild(nome);
+        topo.appendChild(servico);
+        topo.appendChild(status);
+
+        var detalhes = document.createElement('p');
+        detalhes.className = 'pedido-detalhes';
+        var partes = [];
+        if (pedido.celular) partes.push('Celular: ' + pedido.celular);
+        if (pedido.data) {
+          var faixaHorario = ServicosBarbearia.formatarIntervalo(pedido);
+          partes.push('Data: ' + Painel.formatarData(pedido.data) +
+            (pedido.horario ? ' às ' + (faixaHorario || pedido.horario) : ''));
+        }
+        detalhes.textContent = partes.join(' • ') || 'Sem detalhes.';
+
+        item.appendChild(topo);
+        item.appendChild(detalhes);
+
+        var conflito = pedidoConflitante(pedido, pedidos);
+        if (conflito) {
+          var avisoConflito = document.createElement('p');
+          avisoConflito.className = 'pedido-conflito';
+          avisoConflito.textContent = 'Atenção: este período conflita com o pedido aceito de ' +
+            (conflito.nome || 'outro cliente') + ' (' +
+            (ServicosBarbearia.formatarIntervalo(conflito) || conflito.horario || '--:--') + ').';
+          item.appendChild(avisoConflito);
+        }
+
+        var acoes = document.createElement('div');
+        acoes.className = 'pedido-acoes';
+        acoes.hidden = estado === 'recusado' || estado === 'concluido';
+
+        if (estado === 'pendente') {
+          var aceitar = document.createElement('button');
+          aceitar.type = 'button';
+          aceitar.className = 'pedido-acao aceitar';
+          aceitar.textContent = 'Aceitar e abrir WhatsApp';
+          aceitar.addEventListener('click', function () {
+            if (!atualizarEstadoPedido(pedido.id, 'aceito')) return;
+            var resultadoWhatsApp = abrirWhatsApp(pedido);
+            feedbackPedidos.textContent = resultadoWhatsApp === 'aberto'
+              ? 'Pedido aceito. O WhatsApp abriu com a confirmação pronta; toque em Enviar para mandar a mensagem.'
+              : resultadoWhatsApp === 'bloqueado'
+                ? 'Pedido aceito. O navegador bloqueou a nova aba; use “Enviar confirmação no WhatsApp” no pedido.'
+                : 'Pedido aceito, mas o celular informado não parece válido para abrir o WhatsApp.';
+          });
+
+          var recusar = document.createElement('button');
+          recusar.type = 'button';
+          recusar.className = 'pedido-acao recusar';
+          recusar.textContent = 'Recusar pedido';
+          recusar.addEventListener('click', function () { atualizarEstadoPedido(pedido.id, 'recusado'); });
+
+          acoes.appendChild(aceitar);
+          acoes.appendChild(recusar);
+        } else if (estado === 'aceito') {
+          var linkConfirmacao = linkWhatsApp(pedido);
+          if (linkConfirmacao) {
+            var enviarConfirmacao = document.createElement('a');
+            enviarConfirmacao.className = 'pedido-acao whatsapp';
+            enviarConfirmacao.href = linkConfirmacao;
+            enviarConfirmacao.target = '_blank';
+            enviarConfirmacao.rel = 'noopener noreferrer';
+            enviarConfirmacao.textContent = 'Enviar confirmação no WhatsApp';
+            acoes.appendChild(enviarConfirmacao);
+          }
+
+          var concluir = document.createElement('button');
+          concluir.type = 'button';
+          concluir.className = 'pedido-acao concluir';
+          concluir.textContent = 'Marcar atendimento como concluído';
+          concluir.addEventListener('click', function () { atualizarEstadoPedido(pedido.id, 'concluido'); });
+          acoes.appendChild(concluir);
+        }
+        item.appendChild(acoes);
+        listaPedidos.appendChild(item);
+      });
+    }
+
+    window.addEventListener('storage', function (evento) {
+      if (evento.key === CHAVE_PEDIDOS || evento.key === null) desenharPedidos();
+      if (evento.key === ServicosBarbearia.chaveDuracoes) desenharPedidos();
+    });
+    window.addEventListener('souza:servicos-atualizados', desenharPedidos);
+
+    desenharPedidos();
+    if (window.SouzaDB) SouzaDB.iniciarSincronizacaoPublica();
+  </script>
+</body>
+</html>
