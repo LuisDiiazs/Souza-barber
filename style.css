@@ -711,7 +711,7 @@
     border-bottom: 1px solid rgba(0,0,0,0.4);
 
     left: 0;
-    top: 90%;
+    top: 89%;
     width: 100%;
     height: 62px;
     transform: translateY(-50%);
@@ -851,52 +851,41 @@
 
   @media (max-width: 480px) {
     .contato-banner-linha {
-      position: relative;
-      --largura-card: min(320px, calc(100vw - 100px));
-      left: 50%;
-      width: min(calc(100vw - 16px), 420px);
-      gap: 0;
-      transform: translateX(-50%);
+      --largura-lateral: clamp(42px, 14vw, 56px);
+      width: min(100%, 428px);
+      gap: 8px;
     }
 
     .contato-banner-linha > img.posicao-esquerda,
     .contato-banner-linha > img.posicao-direita,
     .contato-banner-linha > div.posicao-esquerda,
     .contato-banner-linha > div.posicao-direita {
-      position: absolute;
-      top: 0;
-      left: 50%;
+      position: relative;
       z-index: 0;
-      flex: 0 0 var(--largura-card);
-      width: var(--largura-card);
+      flex: 0 0 var(--largura-lateral);
+      width: var(--largura-lateral);
       height: auto;
       aspect-ratio: 4 / 5;
       opacity: 0.72;
       pointer-events: none;
-      transition: opacity 250ms ease, transform 250ms ease;
-    }
-
-    .contato-banner-linha > img.posicao-esquerda,
-    .contato-banner-linha > div.posicao-esquerda {
-      transform: translateX(calc(-50% - var(--largura-card) + 48px));
-    }
-
-    .contato-banner-linha > img.posicao-direita,
-    .contato-banner-linha > div.posicao-direita {
-      transform: translateX(calc(-50% + var(--largura-card) - 48px));
+      border-radius: 12px;
+      transition: flex-basis 350ms ease, width 350ms ease, height 350ms ease,
+                  opacity 350ms ease, transform 250ms ease;
     }
 
     .contato-banner-linha > img.posicao-central,
     .contato-banner-linha > div.posicao-central {
       position: relative;
       z-index: 1;
-      flex: 0 0 var(--largura-card);
-      width: var(--largura-card);
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto;
       height: auto;
       aspect-ratio: 4 / 5;
       opacity: 1;
       transform: translateX(0);
-      transition: opacity 250ms ease, transform 250ms ease;
+      transition: flex-basis 350ms ease, width 350ms ease, opacity 350ms ease,
+                  transform 250ms ease;
     }
   }
 
